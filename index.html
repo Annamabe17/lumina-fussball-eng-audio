@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hörgeschichten · Lumina</title>
+<meta name="description" content="Hör dir die Geschichten aus deinem Fußballbuch an." />
+
+<!-- ============================================================= -->
+<!--  HIER ÄNDERST DU ALLES – sonst nichts anfassen müssen.        -->
+<!--                                                               -->
+<!--  1) bookTitle:  Überschrift oben auf der Seite.               -->
+<!--  2) reviewUrl:  Nach der Veröffentlichung bei Amazon eintragen.-->
+<!--     Vorlage:  https://www.amazon.de/review/create-review?asin=DEINE_ASIN
+         (nur DEINE_ASIN durch die echte ASIN ersetzen).           -->
+<!--     Solange leer (""), zeigt der Button "bald verfügbar".      -->
+<!--  3) stories:   Die 15 Titel + Dateinamen.                     -->
+<!--     Lege die MP3s in den Ordner /audio und benenne sie genau  -->
+<!--     so wie hier (01.mp3, 02.mp3 ...).                          -->
+<!-- ============================================================= -->
+<script>
+const CONFIG = {
+  bookTitle: "Fußball-Audio-Dateien",            // Überschrift oben auf der Seite
+  reviewUrl: "",                                 // TODO: nach Launch Amazon-Link eintragen
+
+  stories: [
+    // TODO: Platzhalter-Titel durch die echten 15 Story-Titel ersetzen
+    { title: "Oliver Meets Sparky",   file: "audio/01.mp3" },
+    { title: "The Magic Football",    file: "audio/02.mp3" },
+    { title: "First Day, First Goal", file: "audio/03.mp3" },
+    { title: "Leo's Lucky Boots",     file: "audio/04.mp3" },
+    { title: "Emma Joins the Team",   file: "audio/05.mp3" },
+    { title: "The Big Match",         file: "audio/06.mp3" },
+    { title: "Rain on the Pitch",     file: "audio/07.mp3" },
+    { title: "Sophie's Save",         file: "audio/08.mp3" },
+    { title: "The Lost Ball",         file: "audio/09.mp3" },
+    { title: "Penalty!",              file: "audio/10.mp3" },
+    { title: "A New Friend",          file: "audio/11.mp3" },
+    { title: "The Night Game",        file: "audio/12.mp3" },
+    { title: "Sparky's Secret",       file: "audio/13.mp3" },
+    { title: "The Final Whistle",     file: "audio/14.mp3" },
+    { title: "Champions Together",    file: "audio/15.mp3" },
+  ],
+};
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --pitch:#0E7A4F;        /* Rasen-Grün, Hauptfarbe */
+  --pitch-deep:#0A5B3A;   /* dunkler für Tiefe */
+  --grass-tint:#E7F2EB;   /* sehr helle grüne Fläche */
+  --paper:#FBFAF4;        /* warmer Hintergrund */
+  --ink:#15291F;          /* Text, fast schwarz mit Grünstich */
+  --ink-soft:#5C6B62;     /* gedämpfter Text */
+  --spark:#F6B428;        /* Sparkys Gold – Energie-Akzent */
+  --spark-deep:#E0890E;   /* Gold dunkler (Hover) */
+  --line:#FFFFFF;         /* Spielfeldlinien */
+  --shadow:0 6px 22px rgba(14,90,58,.10);
+  --shadow-lift:0 12px 30px rgba(224,137,14,.22);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--paper);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px 56px;}
+
+/* ---------- HERO / Anpfiff ---------- */
+.hero{
+  position:relative;
+  margin:0 -18px 26px;
+  padding:30px 26px 40px;
+  background:
+    radial-gradient(120% 120% at 50% -10%, var(--pitch) 0%, var(--pitch-deep) 100%);
+  color:#fff;
+  overflow:hidden;
+  border-bottom-left-radius:30px;
+  border-bottom-right-radius:30px;
+}
+/* Spielfeld-Linien: Mittellinie + Mittelkreis, dezent */
+.hero::before{
+  content:"";position:absolute;left:0;right:0;top:50%;height:2px;
+  background:rgba(255,255,255,.16);
+}
+.hero::after{
+  content:"";position:absolute;left:50%;top:50%;width:160px;height:160px;
+  transform:translate(-50%,-50%);
+  border:2px solid rgba(255,255,255,.16);border-radius:50%;
+}
+.hero > *{position:relative;z-index:1;}
+.brand{
+  position:absolute;top:30px;right:26px;z-index:2;
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:"Fredoka",sans-serif;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;
+  color:rgba(255,255,255,.9);
+}
+.brand .dot{width:8px;height:8px;border-radius:50%;background:var(--spark);
+  box-shadow:0 0 10px var(--spark);}
+.hero h1{
+  font-family:"Fredoka",sans-serif;font-weight:700;
+  font-size:clamp(1.9rem,7vw,2.6rem);line-height:1.08;
+  margin:18px 0 0;text-wrap:balance;
+}
+.hero .kicker{
+  margin:6px 0 0;font-size:.8rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--spark);
+}
+.hero .lead{
+  margin:16px 0 0;max-width:34ch;font-size:1.02rem;font-weight:600;
+  color:rgba(255,255,255,.92);
+}
+.hero .lead .ball-inline{
+  display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;
+  margin:0 .1em;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 38%,#dfe6e1 39% 100%);
+  box-shadow:inset 0 0 0 1.5px var(--pitch-deep);
+}
+
+/* ---------- Aufstellung / Squad ---------- */
+.squad-head{
+  display:flex;align-items:baseline;justify-content:space-between;
+  gap:12px;margin:0 2px 12px;
+}
+.squad-head .eyebrow{
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:.78rem;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--pitch);
+}
+.squad-head .count{font-size:.8rem;font-weight:700;color:var(--ink-soft);}
+
+.list{display:flex;flex-direction:column;gap:10px;list-style:none;margin:0;padding:0;}
+
+.row{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+  gap:14px;padding:13px 14px;
+  background:#fff;border:1.5px solid #ECEBE2;border-radius:18px;
+  box-shadow:var(--shadow);
+  transition:border-color .25s ease, transform .15s ease, box-shadow .25s ease;
+  animation:rise .5s ease both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.row.playing{border-color:var(--spark);box-shadow:var(--shadow-lift);}
+.row.soon{opacity:.72;}
+
+/* Trikotnummer */
+.num{
+  width:40px;height:46px;flex:none;display:grid;place-items:center;
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:1.25rem;
+  color:var(--pitch);
+  background:var(--grass-tint);
+  border-radius:10px 10px 12px 12px;
+  position:relative;
+}
+.num::after{ /* Trikot-Kragen-Andeutung */
+  content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:14px;height:5px;border-bottom:2px solid var(--pitch);
+  border-radius:0 0 6px 6px;opacity:.45;
+}
+.row.playing .num{color:var(--spark-deep);background:#FCEFCF;}
+.row.playing .num::after{border-color:var(--spark-deep);}
+
+.info{min-width:0;}
+.info .title{
+  font-weight:800;font-size:1.04rem;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.info .status{
+  margin-top:2px;font-size:.78rem;font-weight:700;color:var(--ink-soft);
+  display:none;
+}
+.row.playing .info .status,.row.soon .info .status{display:block;}
+.row.soon .info .status{color:var(--spark-deep);}
+
+/* Progress (nur sichtbar bei laufender Story) */
+.progress{grid-column:1 / -1;display:none;align-items:center;gap:10px;
+  padding-top:4px;}
+.row.playing .progress{display:flex;}
+.track{
+  flex:1;height:8px;border-radius:99px;background:var(--grass-tint);
+  position:relative;cursor:pointer;overflow:hidden;
+}
+.bar{position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:linear-gradient(90deg,var(--spark),var(--spark-deep));border-radius:99px;}
+.time{font-size:.74rem;font-weight:700;color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;min-width:38px;text-align:right;}
+
+/* Sparky-Ball = Play/Pause */
+.ball{
+  width:58px;height:58px;flex:none;border:none;cursor:pointer;
+  border-radius:50%;position:relative;padding:0;
+  background:radial-gradient(circle at 36% 30%,#ffffff 0 40%,#e9eee9 41% 100%);
+  box-shadow:inset 0 0 0 2px var(--pitch), 0 4px 10px rgba(14,90,58,.18);
+  display:grid;place-items:center;
+  transition:transform .15s ease, box-shadow .25s ease;
+}
+.ball:hover{transform:scale(1.05);}
+.ball:active{transform:scale(.96);}
+.ball:focus-visible{outline:3px solid var(--spark);outline-offset:3px;}
+/* Ball-Panel-Andeutung */
+.ball::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 16%, var(--pitch) 0 6%, transparent 7%),
+    radial-gradient(circle at 84% 64%, var(--pitch) 0 5%, transparent 6%),
+    radial-gradient(circle at 16% 64%, var(--pitch) 0 5%, transparent 6%);
+  opacity:.5;
+}
+.ball .ico{position:relative;z-index:1;color:var(--pitch-deep);
+  display:grid;place-items:center;}
+.ball .ico svg{width:22px;height:22px;display:block;}
+.ball .ico .pause{display:none;}
+.row.playing .ball{
+  background:radial-gradient(circle at 36% 30%,#fff6e2 0 40%,#fbe3ad 41% 100%);
+  box-shadow:inset 0 0 0 2px var(--spark-deep),0 0 0 6px rgba(246,180,40,.28),
+    0 6px 16px rgba(224,137,14,.35);
+  animation:glow 1.6s ease-in-out infinite;
+}
+.row.playing .ball::before{
+  background:
+    radial-gradient(circle at 50% 16%, var(--spark-deep) 0 6%, transparent 7%),
+    radial-gradient(circle at 84% 64%, var(--spark-deep) 0 5%, transparent 6%),
+    radial-gradient(circle at 16% 64%, var(--spark-deep) 0 5%, transparent 6%);
+}
+.row.playing .ball .ico{color:var(--spark-deep);}
+.row.playing .ball .ico .play{display:none;}
+.row.playing .ball .ico .pause{display:block;}
+@keyframes glow{
+  0%,100%{box-shadow:inset 0 0 0 2px var(--spark-deep),0 0 0 6px rgba(246,180,40,.28),0 6px 16px rgba(224,137,14,.35);}
+  50%{box-shadow:inset 0 0 0 2px var(--spark-deep),0 0 0 9px rgba(246,180,40,.16),0 6px 18px rgba(224,137,14,.45);}
+}
+.row.soon .ball{cursor:not-allowed;}
+
+/* ---------- Bewerten ---------- */
+.cta{
+  margin-top:30px;padding:24px 22px;border-radius:24px;text-align:center;
+  background:linear-gradient(160deg,#fff 0%,var(--grass-tint) 100%);
+  border:1.5px solid #E3E7DD;box-shadow:var(--shadow);
+}
+.cta h2{
+  font-family:"Fredoka",sans-serif;font-weight:700;font-size:1.35rem;
+  margin:0;color:var(--ink);
+}
+.cta p{margin:8px auto 0;max-width:32ch;color:var(--ink-soft);font-weight:600;font-size:.95rem;}
+.cta-btn{
+  display:inline-flex;align-items:center;gap:9px;margin-top:18px;
+  padding:15px 26px;border-radius:99px;border:none;cursor:pointer;
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:1.05rem;
+  color:var(--ink);text-decoration:none;
+  background:linear-gradient(180deg,var(--spark),var(--spark-deep));
+  box-shadow:0 6px 16px rgba(224,137,14,.32);
+  transition:transform .15s ease, box-shadow .25s ease;
+}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(224,137,14,.4);}
+.cta-btn:active{transform:translateY(0);}
+.cta-btn:focus-visible{outline:3px solid var(--pitch);outline-offset:3px;}
+.cta-btn .star{width:20px;height:20px;}
+.cta-btn.soon{
+  background:#EDEDE5;color:var(--ink-soft);cursor:default;
+  box-shadow:none;pointer-events:none;
+}
+
+/* ---------- Footer ---------- */
+.foot{margin-top:34px;text-align:center;color:var(--ink-soft);font-size:.85rem;}
+.foot .heart{color:var(--spark-deep);}
+.foot a{color:var(--pitch);font-weight:700;text-decoration:none;}
+.foot a:hover{text-decoration:underline;}
+
+@media (max-width:380px){
+  .ball{width:52px;height:52px;}
+  .num{width:36px;height:42px;font-size:1.1rem;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <span class="brand"><span class="dot"></span> Lumina</span>
+    <p class="kicker" id="kicker">Anpfiff</p>
+    <h1 id="bookTitle">Fußball-Audio-Dateien</h1>
+    <p class="lead">Tippe auf den Ball <span class="ball-inline"></span> und hör dir eine Geschichte an.</p>
+  </header>
+
+  <section aria-labelledby="squadHead">
+    <div class="squad-head">
+      <span class="eyebrow" id="squadHead">Deine Aufstellung</span>
+      <span class="count" id="count">15 Geschichten</span>
+    </div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section class="cta" id="cta" aria-labelledby="ctaHead">
+    <h2 id="ctaHead">Hat dir das Buch gefallen?</h2>
+    <p>Deine Bewertung hilft anderen Kindern, das Buch zu finden – danke!</p>
+    <a class="cta-btn" id="ctaBtn" href="#" target="_blank" rel="noopener">
+      <svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+      <span id="ctaLabel">Jetzt bei Amazon bewerten</span>
+    </a>
+  </section>
+
+  <footer class="foot">
+    <p>Mit <span class="heart">♥</span> gemacht von Anna &amp; Sam · <a href="https://lumina-vl.com" target="_blank" rel="noopener">Lumina</a></p>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  const list = document.getElementById('list');
+  const player = new Audio();
+  let activeIndex = -1;
+
+  // Kopf-Inhalte aus CONFIG
+  document.getElementById('bookTitle').textContent = CONFIG.bookTitle || "Hörgeschichten";
+  document.title = (CONFIG.bookTitle || "Hörgeschichten") + " · Lumina";
+  document.getElementById('count').textContent = CONFIG.stories.length + " Geschichten";
+
+  const fmt = s => {
+    if(!isFinite(s)) return "0:00";
+    const m = Math.floor(s/60), sec = Math.floor(s%60);
+    return m + ":" + String(sec).padStart(2,'0');
+  };
+
+  const rows = CONFIG.stories.map((story, i) => {
+    const li = document.createElement('li');
+    li.className = 'row';
+    li.innerHTML = `
+      <div class="num">${i+1}</div>
+      <div class="info">
+        <div class="title">${story.title}</div>
+        <div class="status">spielt …</div>
+      </div>
+      <button class="ball" type="button" aria-label="Geschichte ${i+1} abspielen: ${story.title}">
+        <span class="ico">
+          <svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </span>
+      </button>
+      <div class="progress">
+        <div class="track" role="slider" aria-label="Fortschritt" tabindex="0"><div class="bar"></div></div>
+        <div class="time">0:00</div>
+      </div>`;
+
+    const ball = li.querySelector('.ball');
+    const track = li.querySelector('.track');
+    const bar = li.querySelector('.bar');
+    const time = li.querySelector('.time');
+    const status = li.querySelector('.status');
+
+    ball.addEventListener('click', () => {
+      if(li.classList.contains('soon')) return;
+      if(activeIndex === i){
+        player.paused ? player.play() : player.pause();
+      } else {
+        playStory(i);
+      }
+    });
+
+    track.addEventListener('click', (e) => {
+      if(activeIndex !== i || !isFinite(player.duration)) return;
+      const r = track.getBoundingClientRect();
+      player.currentTime = ((e.clientX - r.left) / r.width) * player.duration;
+    });
+
+    return { li, ball, track, bar, time, status, story };
+  });
+
+  rows.forEach(r => list.appendChild(r.li));
+
+  function playStory(i){
+    activeIndex = i;
+    rows.forEach(r => r.li.classList.remove('playing'));
+    rows[i].li.classList.remove('soon');
+    rows[i].status.textContent = "wird geladen …";
+    rows[i].li.classList.add('playing');
+    player.src = rows[i].story.file;
+    player.play().catch(() => {}); // Fehler greift unten via 'error'
+  }
+
+  player.addEventListener('playing', () => {
+    if(rows[activeIndex]) rows[activeIndex].status.textContent = "spielt …";
+  });
+  player.addEventListener('pause', () => {
+    if(rows[activeIndex] && !player.ended) rows[activeIndex].status.textContent = "pausiert";
+  });
+  player.addEventListener('timeupdate', () => {
+    const r = rows[activeIndex]; if(!r) return;
+    const pct = player.duration ? (player.currentTime/player.duration)*100 : 0;
+    r.bar.style.width = pct + "%";
+    r.time.textContent = fmt(player.duration - player.currentTime);
+  });
+  player.addEventListener('ended', () => {
+    const r = rows[activeIndex]; if(!r) return;
+    r.li.classList.remove('playing');
+    r.bar.style.width = "0%";
+  });
+  // Datei (noch) nicht vorhanden -> sauberer Platzhalter-Zustand
+  player.addEventListener('error', () => {
+    const r = rows[activeIndex]; if(!r) return;
+    r.li.classList.remove('playing');
+    r.li.classList.add('soon');
+    r.status.textContent = "🔊 Audio bald verfügbar";
+    activeIndex = -1;
+  });
+
+  // ---- Bewerten-Button: Link oder Platzhalter ----
+  const ctaBtn = document.getElementById('ctaBtn');
+  const ctaLabel = document.getElementById('ctaLabel');
+  const url = (CONFIG.reviewUrl || "").trim();
+  if(url){
+    ctaBtn.href = url;
+  } else {
+    ctaBtn.classList.add('soon');
+    ctaBtn.removeAttribute('href');
+    ctaLabel.textContent = "Bewertung bald verfügbar";
+  }
+})();
+</script>
+</body>
+</html>
